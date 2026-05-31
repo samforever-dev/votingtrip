@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Trip Voting 2026</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+const { useState } = React;
+
+const ChevronDown = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <polyline points="6 9 12 15 18 9"></polyline>
+  </svg>
+);
+
+const Users = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+    <circle cx="9" cy="7" r="4"></circle>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+  </svg>
+);
+
+const MapPin = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+    <circle cx="12" cy="10" r="3"></circle>
+  </svg>
+);
+
+const DollarSign = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <line x1="12" y1="1" x2="12" y2="23"></line>
+    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+  </svg>
+);
+
+const BarChart3 = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <line x1="12" y1="3" x2="12" y2="21"></line>
+    <line x1="18" y1="15" x2="18" y2="21"></line>
+    <line x1="6" y1="17" x2="6" y2="21"></line>
+  </svg>
+);
+
+const ArrowRight = ({ size = 24, style = {} }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={style}>
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+    <polyline points="12 5 19 12 12 19"></polyline>
+  </svg>
+);
+
+export default function FamilyTripVoting() {
+  const [stage, setStage] = useState('tripTypeVote');
+  const [tripTypeVotes, setTripTypeVotes] = useState({});
+  const [tripType, setTripType] = useState(null);
+  const [votes, setVotes] = useState({});
+  const [expandedTrip, setExpandedTrip] = useState(null);
+
+  const voters = ['Dad', 'Mom', 'Sam', 'Sid', 'Praveen', 'Niyo', 'Devya', 'Abhay'];
+
+  const trips32 = [
+    {
+      id: 'vizag',
+      name: '🏠 Vizag Party (Local)',
+      destination: 'Vizag',
+      pax: 32,
+      nightsCount: '1 night',
+      simple: '₹3.125 L total (~₹9,766 per person)',
+      breakdown: {
+        venue: '₹1.00 L',
+        food: '₹1.00 L',
+        accommodation: '₹0.50 L (1 night)',
+        bus_transport: '₹0.375 L (30-seater for local trips)',
+        sightseeing: '₹0.25 L (party activities)',
+      },
+      pros: ['No flights', 'Easy logistics', 'Home base', 'Quick decision'],
+      cons: ['No new experience', 'Local only'],
+    },
+    {
+      id: 'cruise-kochi',
+      name: '⛴️ Kochi → Colombo Cruise',
+      destination: 'Sri Lanka (Cruise)',
+      pax: 32,
+      nightsCount: '5 nights (4N cruise + 1N SL)',
+      simple: '₹29.5 L – 36.5 L total (~₹92k–1.14L per person)',
+      breakdown: {
+        flights_hyd: '₹22k per person (Hyderabad→Kochi, 24 adults)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        cruise: '₹95k–1.10L per person (interior/balcony)',
+        srilanka_hotel: '₹1.5 L shared (1 night post-cruise)',
+        meals_onboard: 'Included in cruise',
+        sightseeing: '₹5k–10k per person (Colombo tours)',
+        visa: 'Included in cruise',
+        bus_transport: '₹0.96 L (30-seater for airport transfers, local)',
+      },
+      pros: ['Medical doctor onboard', 'All meals included', 'Indian food available', 'Kid clubs', 'Senior-friendly', 'Birthday at sea'],
+      cons: ['Excursions extra (₹5k–15k per person)', 'Shows/entertainment extra', 'WiFi extra (~₹500–1000/day)'],
+    },
+    {
+      id: 'malaysia',
+      name: '🏖️ Malaysia (KL + Langkawi)',
+      destination: 'Malaysia',
+      pax: 32,
+      nightsCount: '7 nights',
+      simple: '₹27 L – 32 L total (~₹84k–1.00L per person)',
+      breakdown: {
+        flights_hyd: '₹42k per person (Hyderabad→KL)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        hotel: '₹48k per person (resorts, shared)',
+        food: '₹12k per person (Indian/local restaurants)',
+        sightseeing: '₹10k per person (Langkawi, KL towers)',
+        visa: 'FREE for Indian passport holders',
+        bus_transport: '₹1.2 L (30-seater airport → resort, local trips)',
+        misc: '₹5k per person',
+      },
+      pros: ['Visa-free', 'Tons of Indian/Tamil food', 'Beaches + city', 'Affordable', 'Senior-friendly'],
+      cons: ['West coast monsoon season (Dec rainfall possible)'],
+    },
+    {
+      id: 'vietnam',
+      name: '🌴 Vietnam (Phu Quoc + HCMC)',
+      destination: 'Vietnam',
+      pax: 32,
+      nightsCount: '7 nights',
+      simple: '₹25 L – 30 L total (~₹78k–94k per person)',
+      breakdown: {
+        flights_hyd: '₹38k per person (Hyderabad→HCMC)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        hotel: '₹42k per person (island + city)',
+        food: '₹10k per person (Vietnamese + Indian options in HCMC)',
+        sightseeing: '₹12k per person (Phu Quoc island, HCMC tours)',
+        visa: '₹3.5k per person (e-visa)',
+        bus_transport: '₹1.2 L (30-seater airport → resort, local)',
+        misc: '₹3k per person',
+      },
+      pros: ['Cheapest option', 'Dry season perfect weather', 'Island + culture', 'Very family-friendly'],
+      cons: ['Limited South Indian restaurants outside HCMC'],
+    },
+    {
+      id: 'bali',
+      name: '🌺 Bali, Indonesia',
+      destination: 'Bali',
+      pax: 32,
+      nightsCount: '7 nights',
+      simple: '₹30 L – 36 L total (~₹94k–1.125L per person)',
+      breakdown: {
+        flights_hyd: '₹46k per person (Hyderabad→Bali)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        hotel: '₹50k per person (villas, resorts)',
+        food: '₹12k per person (resorts + local)',
+        sightseeing: '₹14k per person (temples, water sports)',
+        visa: '₹2.5k per person (VOA)',
+        bus_transport: '₹1.2 L (30-seater airport → resort, local)',
+        misc: '₹5k per person',
+      },
+      pros: ['Stunning beaches', 'Villa rentals great for groups', 'Family-friendly', 'December warm (wet but OK)'],
+      cons: ['Monsoon rain (afternoon showers)', 'Limited South Indian food'],
+    },
+    {
+      id: 'dubai',
+      name: '☀️ Dubai, UAE',
+      destination: 'Dubai',
+      pax: 32,
+      nightsCount: '7 nights',
+      simple: '₹38 L – 44 L total (~₹1.19L–1.38L per person)',
+      breakdown: {
+        flights_hyd: '₹44k per person (Hyderabad→Dubai)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        hotel: '₹75k per person (4-star)',
+        food: '₹15k per person (Indian food everywhere)',
+        sightseeing: '₹15k per person (Burj Khalifa, desert safari)',
+        visa: '₹7k per person (UAE visa)',
+        bus_transport: '₹1.2 L (30-seater airport → hotel, local)',
+        misc: '₹8k per person',
+      },
+      pros: ['Indian food on every corner', 'Perfect winter weather (20–26°C)', 'Accessible for all ages', 'No outdoor heat stress'],
+      cons: ['Most expensive', 'Regional tensions (as of May 2026)'],
+    },
+    {
+      id: 'thailand',
+      name: '🏛️ Thailand (Bangkok + Phuket)',
+      destination: 'Thailand',
+      pax: 32,
+      nightsCount: '7 nights',
+      simple: '₹30 L – 37 L total (~₹94k–1.16L per person)',
+      breakdown: {
+        flights_hyd: '₹42k per person (Hyderabad→Bangkok)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad if starting from Vizag)',
+        hotel: '₹55k per person (Bangkok + Phuket)',
+        food: '₹12k per person (Thai + some Indian)',
+        sightseeing: '₹12k per person (temples, islands)',
+        visa: '₹2.5k per person (VOA)',
+        bus_transport: '₹1.2 L (30-seater airport → hotel, local)',
+        misc: '₹6k per person',
+      },
+      pros: ['Great temples & culture', 'Island beaches', 'Affordable food', 'Family-friendly'],
+      cons: ['Older brother already did this for 71st birthday'],
+    },
+  ];
+
+  const trips8 = [
+    {
+      id: 'spain',
+      name: '🇪🇸 Spain (Tenerife)',
+      destination: 'Spain',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹9.0 L – 10.8 L total (~₹1.125L–1.35L per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹50k per person (Mom & Dad, Hyderabad→Tenerife)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹4.0 L – 5.2 L (villa, 7 nights)',
+        food: '₹1.8 L – 2.2 L (South Indian + home cooking)',
+        sightseeing: '₹1.2 L (Teide, beaches)',
+        visa: 'Schengen (₹10k–15k per person)',
+        misc: '₹50k',
+      },
+      pros: ['Warmest (20–24°C)', 'Kids swim', 'Senior-friendly', 'No heavy coats'],
+      cons: ['Schengen visa needed'],
+    },
+    {
+      id: 'italy',
+      name: '🇮🇹 Italy (Rome & Sicily)',
+      destination: 'Italy',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹8.5 L – 10 L total (~₹1.06L–1.25L per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹48k per person (Mom & Dad, Hyderabad→Rome)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹3.5 L – 4.5 L (villas)',
+        food: '₹1.8 L – 2.2 L (South Indian in Rome + home)',
+        sightseeing: '₹1.1 L (Colosseum, temples)',
+        visa: 'Schengen (₹10k–15k per person)',
+        misc: '₹50k',
+      },
+      pros: ['History without crowds', 'South Indian restaurants', 'Perfect walking weather', 'Senior-friendly'],
+      cons: ['Cooler', 'Schengen visa needed'],
+    },
+    {
+      id: 'greece',
+      name: '🇬🇷 Greece (Athens & Crete)',
+      destination: 'Greece',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹6.0 L – 7.0 L total (~₹75k–88k per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹40k per person (Mom & Dad, Hyderabad→Athens)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹2.3 L – 3.6 L (luxury villa cheap)',
+        food: '₹1.4 L – 1.8 L (Dosa King + home)',
+        sightseeing: '₹80k (Acropolis, Knossos)',
+        visa: 'Schengen (₹10k–15k per person)',
+        misc: '₹40k',
+      },
+      pros: ['BEST VALUE', 'Luxury villas cheap', 'South Indian food', 'Walkable towns', 'Senior-friendly'],
+      cons: ['Coolest (12–16°C)', 'Schengen visa'],
+    },
+    {
+      id: 'japan',
+      name: '🇯🇵 Japan (Tokyo & Kyoto)',
+      destination: 'Japan',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹11 L – 13 L total (~₹1.375L–1.625L per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹55k per person (Mom & Dad, Hyderabad→Tokyo)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹4.5 L – 5.5 L (ryokan + hotels)',
+        food: '₹2.0 L – 2.5 L (limited South Indian)',
+        sightseeing: '₹1.2 L (temples, gardens)',
+        visa: 'FREE for 90 days',
+        misc: '₹60k (JR pass)',
+      },
+      pros: ['Visa-free', 'Beautiful in Dec', 'Family-friendly', 'Safe & clean'],
+      cons: ['Most expensive', 'Language barrier', 'No South Indian food'],
+    },
+    {
+      id: 'korea',
+      name: '🇰🇷 South Korea (Seoul & Jeju)',
+      destination: 'South Korea',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹9.5 L – 11.5 L total (~₹1.19L–1.44L per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹50k per person (Mom & Dad, Hyderabad→Seoul)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹4.0 L – 5.0 L (Seoul + Jeju)',
+        food: '₹1.8 L – 2.2 L (limited South Indian)',
+        sightseeing: '₹1.0 L (palaces, island)',
+        visa: '₹3.5k per person',
+        misc: '₹55k',
+      },
+      pros: ['Affordable', 'Possible snow', 'Family-friendly', 'Good transport'],
+      cons: ['Very cold', 'No South Indian food', 'Language barrier'],
+    },
+    {
+      id: 'vietnam-family',
+      name: '🇻🇳 Vietnam (Phu Quoc + HCMC)',
+      destination: 'Vietnam',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹5.5 L – 6.8 L total (~₹69k–85k per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹42k per person (Mom & Dad, Hyderabad→HCMC)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹2.5 L – 3.0 L (island villa + city)',
+        food: '₹1.2 L – 1.5 L (Vietnamese + Indian in HCMC)',
+        sightseeing: '₹90k (Phu Quoc, HCMC, Mekong)',
+        visa: '₹3.5k per person',
+        misc: '₹40k',
+      },
+      pros: ['CHEAPEST', 'Perfect dry season', 'Island + city', 'Good Indian restaurants', 'Family-friendly'],
+      cons: ['Less exotic', 'Limited South Indian specific'],
+    },
+    {
+      id: 'srilanka-family',
+      name: '🇱🇰 Sri Lanka (Beach + Culture)',
+      destination: 'Sri Lanka',
+      pax: 8,
+      nightsCount: '7 nights',
+      simple: '₹5.2 L – 6.5 L total (~₹65k–81k per person)',
+      breakdown: {
+        flights_hyd_usa_uk: 'Sam, Praveen, Brother travel separately',
+        flights_hyd_india: '₹28k per person (Mom & Dad, Hyderabad→Colombo)',
+        vizag_hyd_note: '(Add ~₹10k per person for Vizag→Hyderabad)',
+        hotel: '₹2.0 L – 2.5 L (villa in Bentota/Galle)',
+        food: '₹1.5 L – 1.8 L (familiar, South Indian)',
+        sightseeing: '₹80k (Galle Fort, beaches)',
+        visa: '₹3.5k per person',
+        misc: '₹40k',
+      },
+      pros: ['CHEAPEST', 'Closest', 'Perfect dry season', 'Familiar food', 'Beach + culture'],
+      cons: ['Less exotic', 'Simpler'],
+    },
+  ];
+
+  const handleTripTypeVote = (type, voter) => {
+    const newVotes = { ...tripTypeVotes };
+    newVotes[voter] = newVotes[voter] === type ? null : type;
+    setTripTypeVotes(newVotes);
+  };
+
+  const tripTypeCounts = {
+    '32': Object.values(tripTypeVotes).filter(v => v === '32').length,
+    '8': Object.values(tripTypeVotes).filter(v => v === '8').length,
+  };
+
+  const trips = tripType === '32' ? trips32 : trips8;
+
+  const handleVote = (tripId, voter) => {
+    const newVotes = { ...votes };
+    if (!newVotes[voter]) newVotes[voter] = {};
+    const currentTrip = newVotes[voter][tripType];
+    if (currentTrip === tripId) {
+      delete newVotes[voter][tripType];
+    } else {
+      newVotes[voter][tripType] = tripId;
+    }
+    setVotes(newVotes);
+  };
+
+  const voteCount = {};
+  Object.values(votes).forEach(voterChoices => {
+    const choice = voterChoices[tripType];
+    if (choice) voteCount[choice] = (voteCount[choice] || 0) + 1;
+  });
+
+  const topVote = Object.entries(voteCount).sort(([, a], [, b]) => b - a)[0];
+
+  return (
+    <div style={{ background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', minHeight: '100vh', padding: '40px 20px', fontFamily: "'Poppins', sans-serif" }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+        <div style={{ textAlign: 'center', color: 'white', marginBottom: '30px' }}>
+          <h1 style={{ fontSize: '2.5em', fontWeight: 'bold', margin: '0 0 10px' }}>🌍 Family Trip Voting 2026</h1>
+          <p style={{ fontSize: '1.1em', opacity: 0.9 }}>Dad's 70th Birthday Celebration</p>
+        </div>
+
+        {stage === 'tripTypeVote' && (
+          <div>
+            <div style={{ textAlign: 'center', color: 'white', marginBottom: '30px' }}>
+              <h2 style={{ fontSize: '1.4em', margin: '0 0 10px' }}>Step 1: Choose Trip Type</h2>
+              <p style={{ opacity: 0.9, margin: '0' }}>Vote for ONE: 32-Person Group OR 8-Person Family</p>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '40px' }}>
+              <div style={{ background: 'white', borderRadius: '12px', padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                <Users size={48} style={{ color: '#667eea', marginBottom: '15px' }} />
+                <h2 style={{ margin: '10px 0', color: '#333', fontSize: '1.5em' }}>32-Person Group Trip</h2>
+                <p style={{ color: '#666', margin: '10px 0' }}>Extended family adventure</p>
+                <p style={{ color: '#999', fontSize: '0.9em', margin: '0 0 20px' }}>Dad's relatives + your family</p>
+
+                <div style={{ background: '#f8f9fa', padding: '15px', borderRadius: '6px', marginBottom: '20px' }}>
+                  <p style={{ margin: '0 0 10px', fontWeight: 'bold', color: '#667eea' }}>Who's voting for this?</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                    {voters.map((voter) => (
+                      <button
+                        key={voter}
+                        onClick={() => handleTripTypeVote('32', voter)}
+                        style={{
+                          background: tripTypeVotes[voter] === '32' ? '#667eea' : '#e0e0e0',
+                          color: tripTypeVotes[voter] === '32' ? 'white' : '#333',
+                          border: 'none',
+                          padding: '10px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontSize: '0.85em',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {tripTypeVotes[voter] === '32' && '✓ '}{voter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {tripTypeCounts['32'] > 0 && (
+                  <div style={{ color: '#667eea', fontWeight: 'bold', fontSize: '1.1em' }}>
+                    {tripTypeCounts['32']} vote{tripTypeCounts['32'] !== 1 ? 's' : ''}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ background: 'white', borderRadius: '12px', padding: '30px', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                <Users size={48} style={{ color: '#764ba2', marginBottom: '15px' }} />
+                <h2 style={{ margin: '10px 0', color: '#333', fontSize: '1.5em' }}>8-Person Family Trip</h2>
+                <p style={{ color: '#666', margin: '10px 0' }}>Intimate family getaway</p>
+                <p style={{ color: '#999', fontSize: '0.9em', margin: '0 0 20px' }}>Core family only</p>
+
+                <div style={{ background: '#f8f9fa', padding: '15px', borderRadius: '6px', marginBottom: '20px' }}>
+                  <p style={{ margin: '0 0 10px', fontWeight: 'bold', color: '#764ba2' }}>Who's voting for this?</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                    {voters.map((voter) => (
+                      <button
+                        key={voter}
+                        onClick={() => handleTripTypeVote('8', voter)}
+                        style={{
+                          background: tripTypeVotes[voter] === '8' ? '#764ba2' : '#e0e0e0',
+                          color: tripTypeVotes[voter] === '8' ? 'white' : '#333',
+                          border: 'none',
+                          padding: '10px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          fontSize: '0.85em',
+                          fontWeight: 'bold',
+                        }}
+                      >
+                        {tripTypeVotes[voter] === '8' && '✓ '}{voter}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {tripTypeCounts['8'] > 0 && (
+                  <div style={{ color: '#764ba2', fontWeight: 'bold', fontSize: '1.1em' }}>
+                    {tripTypeCounts['8']} vote{tripTypeCounts['8'] !== 1 ? 's' : ''}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {Object.keys(tripTypeVotes).length > 0 && (
+              <div style={{ background: 'white', borderRadius: '12px', padding: '30px', textAlign: 'center' }}>
+                <h3 style={{ margin: '0 0 20px', color: '#333' }}>Trip Type Vote Results</h3>
+                <div style={{ display: 'flex', gap: '30px', justifyContent: 'center', marginBottom: '30px' }}>
+                  <div>
+                    <div style={{ fontSize: '2em', fontWeight: 'bold', color: '#667eea' }}>{tripTypeCounts['32']}</div>
+                    <div style={{ color: '#666', fontSize: '0.9em' }}>for 32-Person</div>
+                  </div>
+                  <div style={{ fontSize: '1.5em', color: '#ccc' }}>vs</div>
+                  <div>
+                    <div style={{ fontSize: '2em', fontWeight: 'bold', color: '#764ba2' }}>{tripTypeCounts['8']}</div>
+                    <div style={{ color: '#666', fontSize: '0.9em' }}>for 8-Person</div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setTripType(tripTypeCounts['32'] > tripTypeCounts['8'] ? '32' : '8');
+                    setStage('detailedVote');
+                  }}
+                  style={{
+                    background: tripTypeCounts['32'] > tripTypeCounts['8'] ? '#667eea' : '#764ba2',
+                    color: 'white',
+                    border: 'none',
+                    padding: '15px 30px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontSize: '1em',
+                    fontWeight: 'bold',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    margin: '0 auto',
+                  }}
+                >
+                  Continue to Destination Voting
+                  <ArrowRight size={20} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {stage === 'detailedVote' && (
+          <>
+            <button
+              onClick={() => setStage('tripTypeVote')}
+              style={{
+                background: 'rgba(255,255,255,0.2)',
+                color: 'white',
+                border: 'none',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                marginBottom: '30px',
+                fontSize: '0.9em',
+              }}
+            >
+              ← Change Trip Type
+            </button>
+
+            <div style={{ marginBottom: '40px' }}>
+              <h2 style={{ color: 'white', marginBottom: '20px', fontSize: '1.8em' }}>
+                {tripType === '32' ? '32-Person Trip Destinations' : '8-Person Family Trip Destinations'}
+              </h2>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '20px' }}>
+                {trips.map((trip) => (
+                  <div key={trip.id} style={{ background: 'white', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                    <div style={{ background: '#f8f9fa', padding: '20px', borderBottom: '1px solid #e0e0e0' }}>
+                      <h3 style={{ margin: '0 0 10px', fontSize: '1.3em', color: '#333' }}>{trip.name}</h3>
+                      <div style={{ display: 'flex', gap: '15px', fontSize: '0.9em', color: '#666' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <MapPin size={16} />
+                          {trip.destination}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                          <Users size={16} />
+                          {trip.nightsCount}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ padding: '20px', background: '#fff9e6' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
+                        <DollarSign size={18} style={{ color: '#d97706' }} />
+                        <span style={{ fontWeight: 'bold', color: '#d97706' }}>Total Cost (Approx)</span>
+                      </div>
+                      <p style={{ margin: '0', fontSize: '1.1em', fontWeight: 'bold', color: '#1f2937' }}>{trip.simple}</p>
+                    </div>
+
+                    <div style={{ padding: '20px' }}>
+                      <button
+                        onClick={() => setExpandedTrip(expandedTrip === trip.id ? null : trip.id)}
+                        style={{
+                          background: 'none',
+                          border: '1px solid #e0e0e0',
+                          padding: '10px',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          width: '100%',
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          color: '#667eea',
+                          fontWeight: 'bold',
+                          marginBottom: '15px',
+                        }}
+                      >
+                        <span>Cost Breakdown</span>
+                        <ChevronDown size={18} style={{ transform: expandedTrip === trip.id ? 'rotate(180deg)' : '' }} />
+                      </button>
+
+                      {expandedTrip === trip.id && (
+                        <div style={{ background: '#f8f9fa', padding: '15px', borderRadius: '6px', marginBottom: '15px', fontSize: '0.9em' }}>
+                          {Object.entries(trip.breakdown).map(([key, value]) => (
+                            <div key={key} style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', borderBottom: '1px solid #e0e0e0', color: '#555' }}>
+                              <span style={{ textTransform: 'capitalize' }}>{key.replace(/_/g, ' ')}</span>
+                              <span style={{ fontWeight: 'bold', color: '#333' }}>{value}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      <div style={{ marginBottom: '15px' }}>
+                        <p style={{ margin: '10px 0 5px', fontSize: '0.85em', fontWeight: 'bold', color: '#059669' }}>✓ Pros</p>
+                        <ul style={{ margin: '0', paddingLeft: '20px', fontSize: '0.85em', color: '#059669' }}>
+                          {trip.pros.map((pro, i) => (
+                            <li key={i}>{pro}</li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div style={{ marginBottom: '20px' }}>
+                        <p style={{ margin: '10px 0 5px', fontSize: '0.85em', fontWeight: 'bold', color: '#dc2626' }}>✗ Cons</p>
+                        <ul style={{ margin: '0', paddingLeft: '20px', fontSize: '0.85em', color: '#dc2626' }}>
+                          {trip.cons.map((con, i) => (
+                            <li key={i}>{con}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div style={{ padding: '20px', borderTop: '2px solid #e0e0e0', background: '#f8f9fa' }}>
+                      <p style={{ margin: '0 0 10px', fontSize: '0.9em', fontWeight: 'bold', color: '#667eea' }}>Who votes for this?</p>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
+                        {voters.map((voter) => (
+                          <button
+                            key={voter}
+                            onClick={() => handleVote(trip.id, voter)}
+                            style={{
+                              background: votes[voter]?.[tripType] === trip.id ? '#667eea' : '#e0e0e0',
+                              color: votes[voter]?.[tripType] === trip.id ? 'white' : '#333',
+                              border: 'none',
+                              padding: '8px 12px',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              fontSize: '0.8em',
+                              fontWeight: 'bold',
+                            }}
+                          >
+                            {votes[voter]?.[tripType] === trip.id && '✓ '}{voter}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {Object.keys(voteCount).length > 0 && (
+              <div style={{ background: 'white', borderRadius: '12px', padding: '30px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
+                  <BarChart3 size={24} style={{ color: '#667eea' }} />
+                  <h2 style={{ margin: '0', fontSize: '1.5em', color: '#333' }}>Destination Vote Results</h2>
+                </div>
+
+                {trips.map((trip) => {
+                  const count = voteCount[trip.id] || 0;
+                  const pct = (count / voters.length) * 100;
+                  return (
+                    <div key={trip.id} style={{ marginBottom: '20px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span style={{ fontWeight: 'bold', color: '#333' }}>{trip.name}</span>
+                        <span style={{ color: '#667eea', fontWeight: 'bold' }}>
+                          {count} vote{count !== 1 ? 's' : ''} ({Math.round(pct)}%)
+                        </span>
+                      </div>
+                      <div style={{ background: '#e0e0e0', borderRadius: '6px', height: '12px', overflow: 'hidden' }}>
+                        <div
+                          style={{
+                            background: count === topVote?.[0] ? '#667eea' : '#764ba2',
+                            height: '100%',
+                            width: `${pct}%`,
+                            transition: 'width 0.3s',
+                          }}
+                        />
+                      </div>
+                      <div style={{ fontSize: '0.8em', color: '#888', marginTop: '5px' }}>
+                        {Object.entries(votes)
+                          .filter(([, voterChoices]) => voterChoices[tripType] === trip.id)
+                          .map(([voter]) => voter)
+                          .join(', ')}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<FamilyTripVoting />);
+  </script>
+</body>
+</html>
